@@ -1,11 +1,13 @@
 scalar Time
 
+# Account schema owns id and name, while orders is always recieved from order schema
 type Account{
     id: String!
     name: String!
     orders: [Order!]!
 }
 
+# This is a read heavy schema so there are no relations inside it
 type Product{
     id: String!
     name: String!
@@ -13,6 +15,9 @@ type Product{
     price: Float!
 }
 
+# This is a transactional item and it is immutable once created
+# We do not use Product schema here because product price and descriptions 
+# may change, so we use an additional snapshot of product called OrderedProduct
 type Order{
     id: String!
     createdAt: Time!
@@ -20,6 +25,7 @@ type Order{
     products: [OrderedProduct!]!
 }
 
+# Ensures a snapshot of prodcut price, quant and name is taken during purchase
 type OrderedProduct {
     id: String!
     name: String!
@@ -28,11 +34,12 @@ type OrderedProduct {
     quantity: Int!
 }
 
-input PaginationInput{
+
+input PaginatedInput{
     skip: Int!
     take: Int!
 }
-
+# Defines the inputs sent by client
 input AccountInput{
     name: String!
 }
@@ -61,6 +68,7 @@ type Mutation{
 
 type Query{
     accounts(pagination: PaginatedInput, id: String) : [Account!]!
-    products(pagination: PaginationInput, id: String) : [Product!]!
-    orders(pagination: PaginationInput, id: String) : [Order!]!
+    products(pagination: PaginatedInput, id: String) : [Product!]!
+    orders(pagination: PaginatedInput, id: String) : [Order!]!
+
 }
